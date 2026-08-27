@@ -1,6 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { signOut } from 'firebase/auth';
+import { auth } from '../firebase';
+import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../hooks/useProgress';
+import AuthModal from './AuthModal';
+import ProfileModal from './ProfileModal';
 
 const navItems: { label: string; match: string; to: string }[] = [
   { label: 'Học cờ', match: '/hoc', to: '/hoc' },
@@ -15,6 +20,10 @@ export default function Shell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { nextLessonKey } = useProgress();
+  const { user, loading } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (match: string) => location.pathname === match || (match !== '/hoc' && match !== '/choi' && match !== '/tien-do' && location.pathname.startsWith(match));
 
@@ -46,7 +55,40 @@ export default function Shell({ children }: { children: ReactNode }) {
               </button>
             ))}
           </nav>
+
+          <div className="ml-auto relative">
+            {!loading && (user ? (
+              <>
+                <button
+                  onClick={() => setMenuOpen((v) => !v)}
+                  className="flex items-center gap-2 pl-1 pr-3 py-[6px] rounded-full border border-line bg-parchment text-sm cursor-pointer"
+                >
+                  {user.photoURL ? (
+                    <img src={user.photoURL} alt="" className="w-[26px] h-[26px] rounded-full object-cover" />
+                  ) : (
+                    <span className="w-[26px] h-[26px] rounded-full bg-jade text-surface flex items-center justify-center text-xs font-bold">
+                      {(user.displayName || user.email || '?').trim().charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="hidden sm:inline">{user.displayName || user.email}</span>
+                </button>
+                {menuOpen && (
+                  <div className="absolute top-[44px] right-0 flex flex-col min-w-[160px] p-[6px] rounded-xl border border-line bg-surface z-30" style={{ boxShadow: '0 8px 24px rgba(70,45,15,.16)' }}>
+                    <button onClick={() => { setProfileOpen(true); setMenuOpen(false); }} className="text-left px-[10px] py-2 rounded-lg text-sm bg-transparent border-none cursor-pointer hover:bg-jade-tint">Hồ sơ</button>
+                    <button onClick={() => { signOut(auth); setMenuOpen(false); }} className="text-left px-[10px] py-2 rounded-lg text-sm bg-transparent border-none cursor-pointer hover:bg-jade-tint">Đăng xuất</button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <button onClick={() => setAuthOpen(true)} className="px-[14px] py-2 rounded-full border border-line bg-parchment text-sm cursor-pointer">
+                Đăng nhập
+              </button>
+            ))}
+          </div>
         </header>
+
+        <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+        <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
 
         <main className="flex-1 px-[18px] pt-[22px] pb-[34px] md:px-10 md:pt-[46px] md:pb-[70px]">{children}</main>
 
