@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif:wght@400;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #f7f3ea;
+}
+
+body {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  color: #1f1d1a;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: #2e6b54;
+  text-decoration: none;
+}
+a:hover {
+  color: #1f4c3b;
+}
+button {
+  font: inherit;
+}
