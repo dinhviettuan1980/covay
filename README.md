@@ -48,3 +48,15 @@ export default tseslint.config({
   },
 })
 ```
+
+## App Android (`android/`)
+
+App WebView mở https://covay.tuandv.id.vn/ (luôn chạy bản web mới nhất, đăng nhập SSO ngay trong app).
+Tải: https://tuandv.id.vn/download/CoVay.apk.
+
+```bash
+cd android
+JAVA_HOME=~/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home ./gradlew assembleRelease
+cp app/build/outputs/apk/release/app-release.apk ~/tuandv-landing/download/CoVay.apk   # rồi push repo tuandv
+```
+Ký bằng debug key của Mac build: bản sau phải build trên cùng máy mới cài đè được.
